@@ -1,0 +1,36 @@
+{
+  "1": {
+    "class_type": "OpenCamera3DScanRouter",
+    "inputs": {
+      "capture_path": "eth3d_relief_selected_24",
+      "model_path": "",
+      "dense_frame_count": 24,
+      "tilt_tol_deg": 15.0,
+      "sample_stride": 1,
+      "manifest_path": "output/public_e2e/router_dense_manifest.json"
+    }
+  },
+  "2": {
+    "class_type": "DenseReconstructionAdapter",
+    "inputs": {
+      "enable": [
+        "1",
+        4
+      ],
+      "images": [
+        "1",
+        1
+      ],
+      "da3_executable": "",
+      "model_dir": "",
+      "output_dir": "output/public_e2e/router_dense_node_final",
+      "solver_mode": "2dgs_tsdf",
+      "wsl_2dgs_runtime": "",
+      "process_res": 504,
+      "num_max_points": 300000,
+      "iterations": 1000,
+      "resolution_divisor": 4,
+      "mesh_resolution": 512
+    }
+  }
+}

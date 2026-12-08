@@ -1,0 +1,131 @@
+{
+ "schema": "fid_benchmark_freeze_v1",
+ "code": {
+  "fid_common.py": "31c2bad89d730212a219e35776d5589be82ad2b3eacd2670a575f965b1502d41",
+  "fid_folds.py": "0097c4c4597428e9fd6d6f5fa179f877abbca264921eb7c550d5434630acada8",
+  "fid_render.py": "7d80fbc16f068cb72e982185dacbb88aec1479af5fc14f252ecd890fadbfddc3",
+  "fid_metrics.py": "077d52a5dc72d73d8a5321cdb0cf0831e7c277ca13244699e8185fb28906789b",
+  "fid_bench.py": "246a7d52d8f5a2f2762300e4178a261cd86a901f8695de030c3f7ae6e2471b21",
+  "fid_synth.py": "6ffb3ebbfa01c8aba9d82a2325912fdb2d488c35b60039afe68dd6128935350f",
+  "fid_metrics_validate.py": "eb6215080dab4c869ec2d60fa8d0e51ebb372c4ee05dd94ca2db4d86875c7e57",
+  "fid_hull.py": "8d546313b8dd642eba7aa21c0011a897374351c2511bc551af65a32cd6fdf1f5",
+  "fid_baselines.py": "9753cfd12f395bdabc9ec5be92f68a3113a3735945a855d4f591190739df24d9",
+  "fid_intrinsics.py": "65bd235bcd5e25d77daab11cb80b83ffd0634450d206336b7d2ef758e310f20e",
+  "fid_sheets.py": "3d35436e9a23cb39f22b6b280814f3fd2ac0dea51caf2785205d1aef10247fcf",
+  "fid_freeze.py": "83faffaeb9aa5eee0fd9f631804d43d101141a2db88f457b2ff42b2512e657c8"
+ },
+ "settings_sha256": "1acf4194dbda826a28bd9b61644c0f68640ea1364e31d3fcdf77f42dbbad6f00",
+ "settings": {
+  "version": "fid_bench_v1",
+  "crop": 1024,
+  "n_train_neighbours": 4,
+  "neighbour_sigma_deg": 30.0,
+  "vis_rel_tol": 0.012,
+  "min_composite_weight": 0.1,
+  "gain_clip": [
+   0.6,
+   1.6
+  ],
+  "train_depth_step": 2,
+  "metrics": {
+   "edge_sigma": 1.5,
+   "edge_frac": 0.05,
+   "hf_frac": 0.15,
+   "interior_erode_px": 8,
+   "band_s1": 1.5,
+   "band_s2": 6.0,
+   "mid_s1": 3.0,
+   "mid_s2": 12.0,
+   "agree_deg": 30.0,
+   "f_tols": [
+    1,
+    2,
+    4
+   ],
+   "pyr_levels": 4
+  },
+  "bill_roi_pad": 0.4,
+  "est_sil_min": 0.5
+ },
+ "data": {
+  "folds.json": "a8b635cfa2bfdad5d076d2715fccb23dc2760703fb37d4e2f10bf37b9c45d0fc",
+  "metric_validation.json": "7740af51b2d845de892ad865be2ca15fe80494404e8967d7b18ce11ca566a076",
+  "estimator_noise_floor.json": "7443186b602beacc56beb223bf3517d8d6940ce514063f3bc077948556f0a3b0",
+  "licences.json": "c335f9b37fc4d75494f0ed5624801bf679ad75af836355ad40ccfa290dc21ef5",
+  "mesh_intrinsics.json": "7cd7401deec8f9343de37eab7b134bf7e205c5b52ccdf068b8922776622c9245"
+ },
+ "estimator_caches": {
+  "da3": {
+   "files": 299,
+   "sha256": "46b17d3c690bacb2cc8c178a46827db57af1ebf72f46a15c4624c6145965c4b7"
+  },
+  "marigold": {
+   "files": 299,
+   "sha256": "b58c3d6e9960bddfc97a7eae14c2038bbaa2fdb2e787a8f4e1f07f48f44a0c45"
+  },
+  "stablenormal": {
+   "files": 299,
+   "sha256": "d391e22080caf4f0c7885ed3abfc73568b7be45c3368766976f439235c8ace7c"
+  }
+ },
+ "kept_metrics": [
+  "iou",
+  "sil_f1",
+  "sil_f2",
+  "sil_f4",
+  "sil_chamfer",
+  "normals.err_med",
+  "normals.err_med_A",
+  "normals.err_med_B",
+  "normals.hf_err_med",
+  "normals.lt11_A",
+  "normals.lt22_A",
+  "normals.hf_corr",
+  "normals.mid_hf_corr",
+  "normals.nedge_f1",
+  "normals.nedge_f2",
+  "normals.nedge_f4",
+  "normals.nedge_chamfer",
+  "photo.lpips",
+  "photo.dists",
+  "photo.dino_sim",
+  "photo.grad_ssim",
+  "photo_bill.lpips",
+  "photo_bill.dists",
+  "photo_bill.dino_sim",
+  "photo_bill.grad_ssim"
+ ],
+ "dropped_metrics": [
+  "normals.hf_energy_ratio_n",
+  "normals.mid_hf_energy_ratio_n",
+  "depth_edges.dedge_f2",
+  "depth_edges.dedge_chamfer",
+  "photo.hf_ratio_log_abs",
+  "photo_bill.hf_ratio_log_abs"
+ ],
+ "targets": {
+  "normals.err_med": {
+   "direction": -1,
+   "min_rel_gain": 0.15
+  },
+  "normals.nedge_f2": {
+   "direction": 1
+  },
+  "normals.mid_hf_corr": {
+   "direction": 1
+  },
+  "photo.lpips": {
+   "direction": -1
+  },
+  "photo.dists": {
+   "direction": -1
+  },
+  "photo.grad_ssim": {
+   "direction": 1
+  }
+ },
+ "iou_guard": -0.01,
+ "folds_sha256": "a8b635cfa2bfdad5d076d2715fccb23dc2760703fb37d4e2f10bf37b9c45d0fc",
+ "frozen_at": "2026-12-07T12:10:00",
+ "freeze_sha256": "426576d79939a98b31c32cb678f6b04e8d37a1adca938729c8b110abbc617777"
+}

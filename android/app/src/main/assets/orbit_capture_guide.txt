@@ -1,0 +1,24 @@
+Recording an object orbit for 3D reconstruction
+
+SET UP
+- Put the object on a matte, non-repeating print such as newspaper. Its random text gives the camera tracker many stable features next to the object, and the flat sheet defines the table plane.
+- Avoid glossy paper, screens and repeating grids, checkerboards or tiles: they create false or ambiguous matches.
+- Use bright, diffuse light: an overcast window or lamps bounced off walls. The short shutter (1/250 s) needs light. If the app says the scene is too dark, add light.
+- The object must not move. Only the phone moves.
+
+SETTINGS
+- IMU settings: turn on "Enable sync video IMU recording".
+- 3D orbit capture: keep the lock on, maximum exposure 1/250 s (1/500 s in bright light), and the blur indicator on.
+- Video mode, 1x lens. Use 1080p/30, or 4K/30 if offered.
+
+RECORD
+1. Frame the whole object with some paper around it, and keep it fully in frame.
+2. Aim at the object for about 1 s, then press record. Exposure, focus and white balance are locked at that moment.
+3. Walk 2-3 slow full rings at different heights: low (about 15 degrees), middle (about 40 degrees) and high (about 65 degrees).
+4. Move slowly: at 1/250 s and 1080p the limit is about 10 degrees per second, so one ring takes at least 40 s (plan 45-60 s; at 4K about twice that, or use 1/500 s in bright light). Keep the blur indicator below 1 px; if it turns red ("slow down"), slow down until it clears. Hold the phone with both hands and turn your whole body.
+5. Keep the same distance (focus is locked). Stop and check that the result is "synchronized".
+
+NO MAT?
+Use a textured matte surface (wood, rug) with static texture behind the object (books, shelves). Avoid blank walls, windows and moving things, and record all rings.
+
+Full guide: CAPTURE_GUIDE_ORBIT.md next to CAPTURE_PACKAGE_SPEC.md.

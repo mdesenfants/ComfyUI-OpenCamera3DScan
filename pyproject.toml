@@ -1,0 +1,25 @@
+[project]
+name = "comfyui-opencamera3dscan"
+version = "0.4.0"
+description = "ComfyUI nodes that turn phone orbit captures (video + optional synchronized IMU) into labelled 3D meshes: capture routing, Pixal3D/TRELLIS.2 and dense backends, a held-out fidelity benchmark and provenance-labelled export."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT (ComfyUI node code only; android/ is GPL-3.0-or-later; see LICENSES.md)" }
+dependencies = [
+  "numpy>=1.26",
+  "opencv-python-headless>=4.9",
+]
+
+[project.urls]
+Repository = "https://github.com/mdesenfants/ComfyUI-OpenCamera3DScan"
+Documentation = "https://github.com/mdesenfants/ComfyUI-OpenCamera3DScan/tree/main/docs"
+"Bug Tracker" = "https://github.com/mdesenfants/ComfyUI-OpenCamera3DScan/issues"
+
+[tool.comfy]
+PublisherId = "mdesenfants"
+DisplayName = "OpenCamera 3D Scan"
+Icon = ""
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

@@ -1,0 +1,71 @@
+{
+  "10": {
+    "class_type": "PrimitiveString",
+    "inputs": {
+      "value": ""
+    }
+  },
+  "11": {
+    "class_type": "PrimitiveString",
+    "inputs": {
+      "value": "A0"
+    }
+  },
+  "1": {
+    "class_type": "TrellisPriorObserver",
+    "inputs": {
+      "capture_manifest": [
+        "10",
+        0
+      ],
+      "fold": [
+        "11",
+        0
+      ],
+      "views_per_set": 4,
+      "resolution": 1024,
+      "seeds": "42,43",
+      "max_vram_mib": 11776,
+      "precision": "int8"
+    }
+  },
+  "2": {
+    "class_type": "FidelityRefine",
+    "inputs": {
+      "capture_manifest": [
+        "10",
+        0
+      ],
+      "prior_mesh_path": [
+        "1",
+        0
+      ],
+      "fold": [
+        "11",
+        0
+      ],
+      "recipe": "b3_ls_e",
+      "max_vram_mib": 11776
+    }
+  },
+  "3": {
+    "class_type": "FidelityBenchmark",
+    "inputs": {
+      "capture_manifest": [
+        "10",
+        0
+      ],
+      "mesh_path": [
+        "2",
+        0
+      ],
+      "fold": [
+        "11",
+        0
+      ],
+      "stride": 4,
+      "photo_metrics": false,
+      "max_vram_mib": 11776
+    }
+  }
+}

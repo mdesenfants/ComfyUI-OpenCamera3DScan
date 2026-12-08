@@ -1,0 +1,15 @@
+{
+  "1": {
+    "class_type": "PosedDepthTSDFMesh",
+    "inputs": {
+      "images_dir": "",
+      "known_cameras": "",
+      "masks_dir": "",
+      "output_dir": "output/scan_runs/dense_tsdf",
+      "process_res": 504,
+      "max_views": 0,
+      "drop_failed_views": true,
+      "close": "none"
+    }
+  }
+}

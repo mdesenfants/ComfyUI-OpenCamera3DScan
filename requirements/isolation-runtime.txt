@@ -1,0 +1,9 @@
+# "isolation" runtime: CPU-only ONNX foreground (BiRefNet general) and OpenCV Zoo palm detector used by
+# orbit_generic_masks.py. Kept separate so onnxruntime never conflicts with ComfyUI's GPU packages.
+# Tested with Python 3.12.10 on Windows.
+onnxruntime==1.32.0
+numpy==2.5.5
+opencv-python-headless==5.1.0.95
+Pillow==13.0.0
+scipy==1.18.1
+scikit-image==0.26.0

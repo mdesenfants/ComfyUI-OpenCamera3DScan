@@ -1,0 +1,75 @@
+{
+  "generated_by": "fidelity toolchain (fid_estimators.py); licence text taken from the LICENSE files in the cloned repos, the installed package metadata, and the Hugging Face model cards / API (cardData.license) on 2026-12-07",
+  "legend": {
+    "non_commercial_or_restricted": "false = permissive licence without non-commercial clause or use-based restrictions; 'use-restrictions' = open licence with behavioural use restrictions (OpenRAIL family); true = non-commercial"
+  },
+  "models": [
+    {
+      "name": "Marigold normals (LCM)", "role": "evaluation estimator A (marigold_normals)",
+      "source": "prs-eth/marigold-normals-lcm-v0-1", "revision": "28214f06633a6a73088b569d1d068c3e48ea7902",
+      "weights_licence": "Apache-2.0 (model card / HF API cardData.license)",
+      "code_licence": "Apache-2.0 (Marigold code; run through diffusers MarigoldNormalsPipeline)",
+      "non_commercial_or_restricted": false,
+      "notes": "The sibling checkpoint prs-eth/marigold-normals-v1-1 is tagged openrail++, and Marigold is fine-tuned from Stable Diffusion 2 (CreativeML OpenRAIL++-M; base lineage per the Marigold paper, not machine-verified). The v0-1 card itself says Apache-2.0; if a conservative reading is wanted, treat the weights as OpenRAIL++-M (use-based restrictions, not non-commercial)."
+    },
+    {
+      "name": "StableNormal-turbo (YOSO one-step)", "role": "evaluation estimator B (stablenormal)",
+      "source": "Stable-X/yoso-normal-v1-8-1", "revision": "4dd7d000d76febb68254ebe27251c2cb79dc1c2a",
+      "weights_licence": "Apache-2.0 (model card / HF API cardData.license; stable-normal-v0-1 card is also apache-2.0)",
+      "code_licence": "Apache-2.0 (Stable-X/StableNormal LICENSE.txt, commit 594b934630ab3bc71f35c77d14ec7feb98480cd0; NOT MIT)",
+      "non_commercial_or_restricted": false,
+      "notes": "Used via sys.path from fidelity/third_party/StableNormal (not pip installed). The full two-stage StableNormal pipeline was not run; the turbo checkpoint is the one-step variant."
+    },
+    {
+      "name": "MoGe-2 ViT-L normal", "role": "third estimator reserved for fitting (moge2_normals); never mixed into evaluation",
+      "source": "local ComfyUI-Shared/models/geometry_estimation/moge_2_vitl_normal_fp16.safetensors (fp16 conversion of Ruicheng/moge-2-vitl-normal)",
+      "revision": "local file sha256 CB1A692D03235671E959E81360D7B4D9F44AEFADB1F852D6CA6AA17799D5E31F; upstream HF sha cb0e8bbd6b1e243589717c78e750b1ba4c093acf",
+      "weights_licence": "MIT (Ruicheng/moge-2-vitl-normal model card; base_model facebook/dinov2-large)",
+      "code_licence": "MIT (microsoft/MoGe LICENSE, commit 74fbce054ebed49800de42d0ad0e83495065719a; bundles DINOv2 code, Apache-2.0)",
+      "non_commercial_or_restricted": false,
+      "notes": "Training-data licences were not audited. Model code runs from fidelity/third_party/MoGe (moge.model.v2) with utils3d-moge."
+    },
+    {
+      "name": "Depth Anything 3 Small", "role": "da3_depth (relative depth)",
+      "source": "runtime/models/DA3-SMALL (local copy of depth-anything/DA3-SMALL)",
+      "revision": "model.safetensors sha256 364492e38a3a06d221ac75da7f6621ada3f2361cd24fde11ba79091e9f40efcf; HF repo sha e08cab65ca0e",
+      "weights_licence": "Apache-2.0 (HF model card)", "code_licence": "Apache-2.0 (installed depth_anything_3 package metadata)",
+      "non_commercial_or_restricted": false,
+      "notes": "Only the Small variant is Apache-2.0; larger DA3 variants are not used."
+    },
+    {
+      "name": "DINOv2 base", "role": "dinov2_features",
+      "source": "facebook/dinov2-base (transformers)", "revision": "f9e44c814b77203eaa57a6bdbbd535f21ede1415",
+      "weights_licence": "Apache-2.0 (HF model card)", "code_licence": "Apache-2.0",
+      "non_commercial_or_restricted": false, "notes": ""
+    }
+  ],
+  "code_dependencies_cloned": [
+    {"name": "StableNormal", "version": "commit 594b934630ab3bc71f35c77d14ec7feb98480cd0", "licence": "Apache-2.0", "path": "fidelity/third_party/StableNormal", "non_commercial_or_restricted": false},
+    {"name": "MoGe", "version": "commit 74fbce054ebed49800de42d0ad0e83495065719a", "licence": "MIT", "path": "fidelity/third_party/MoGe", "non_commercial_or_restricted": false},
+    {"name": "utils3d-moge", "version": "commit 62f09d58509485564e24d5d9f6aac9ee9ebc0c37", "licence": "MIT", "path": "fidelity/third_party/utils3d-moge", "non_commercial_or_restricted": false}
+  ],
+  "python_packages": [
+    {"name": "diffusers", "version": "0.43.0", "licence": "Apache-2.0", "installed_by_this_job": true, "non_commercial_or_restricted": false},
+    {"name": "transformers", "version": "5.27.0", "licence": "Apache-2.0", "installed_by_this_job": true, "non_commercial_or_restricted": false},
+    {"name": "accelerate", "version": "1.16.0", "licence": "Apache-2.0", "installed_by_this_job": true, "non_commercial_or_restricted": false},
+    {"name": "lpips", "version": "0.1.4", "licence": "BSD-2-Clause (package classifier 'BSD License'; LICENSE of richzhang/PerceptualSimilarity)", "installed_by_this_job": true, "non_commercial_or_restricted": false,
+     "notes": "Installed but not yet used by any estimator; its AlexNet/VGG backbones download torchvision weights (BSD-3-Clause) at first use."},
+    {"name": "DISTS-pytorch", "version": "0.1", "licence": "MIT (package metadata)", "installed_by_this_job": true, "non_commercial_or_restricted": false, "notes": "Installed but not yet used. Chosen over piq."},
+    {"name": "tokenizers", "version": "0.23.3", "licence": "Apache-2.0", "installed_by_this_job": true, "non_commercial_or_restricted": false},
+    {"name": "regex", "version": "2026.12.6", "licence": "Apache-2.0 AND CNRI-Python", "installed_by_this_job": true, "non_commercial_or_restricted": false},
+    {"name": "kernels", "version": "0.19.1", "licence": "Apache-2.0", "installed_by_this_job": true, "non_commercial_or_restricted": false},
+    {"name": "tomlkit", "version": "0.15.3", "licence": "MIT", "installed_by_this_job": true, "non_commercial_or_restricted": false},
+    {"name": "huggingface_hub", "version": "2.4.0", "licence": "Apache-2.0", "installed_by_this_job": false, "non_commercial_or_restricted": false},
+    {"name": "safetensors", "version": "0.8.0", "licence": "Apache-2.0", "installed_by_this_job": false, "non_commercial_or_restricted": false},
+    {"name": "torch", "version": "2.14.1+cu130", "licence": "BSD-3-Clause (PyTorch; package metadata lists bundled Apache-2.0/BSD-2/BSD-3 components)", "installed_by_this_job": false, "non_commercial_or_restricted": false},
+    {"name": "torchvision", "version": "0.29.1+cu130", "licence": "BSD-3-Clause", "installed_by_this_job": false, "non_commercial_or_restricted": false},
+    {"name": "numpy", "version": "1.26.4", "licence": "BSD-3-Clause", "installed_by_this_job": false, "non_commercial_or_restricted": false},
+    {"name": "opencv-python", "version": "4.11.0.86", "licence": "Apache-2.0 (OpenCV 4.5+; wheel bundles LGPL FFmpeg/Qt components)", "installed_by_this_job": false, "non_commercial_or_restricted": false},
+    {"name": "open3d", "version": "0.20.0", "licence": "MIT", "installed_by_this_job": false, "non_commercial_or_restricted": false},
+    {"name": "trimesh", "version": "5.2.2", "licence": "MIT", "installed_by_this_job": false, "non_commercial_or_restricted": false},
+    {"name": "scipy", "version": "1.17.1", "licence": "BSD-3-Clause", "installed_by_this_job": false, "non_commercial_or_restricted": false},
+    {"name": "xformers", "version": "0.0.36", "licence": "BSD-3-Clause (package classifier)", "installed_by_this_job": false, "non_commercial_or_restricted": false, "notes": "Pre-existing; emits a harmless 'triton not available' import message on Windows."}
+  ],
+  "summary": "Nothing used is non-commercial. Open caveat: Marigold's card says Apache-2.0 but its lineage (Stable Diffusion 2) is OpenRAIL++-M, so conservative users should apply the OpenRAIL++-M use-based restrictions. MoGe-2 / StableNormal / DA3-Small / DINOv2-base are MIT or Apache-2.0 per their cards."
+}

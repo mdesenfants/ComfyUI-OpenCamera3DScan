@@ -1,0 +1,22 @@
+{
+  "_comment": "Copy to opencamera3d.local.json (git-ignored) or point OPENCAMERA3D_CONFIG at it. Relative paths resolve against workspace. Omit a key to use the default shown by `python opencamera_config.py`.",
+  "workspace": "C:/path/to/ComfyUI",
+  "comfy_root": "C:/path/to/ComfyUI",
+  "output_root": "output/opencamera3d",
+  "python": {
+    "da3": "runtime/da3-venv/Scripts/python.exe",
+    "mitsuba": "runtime/mitsuba-venv/Scripts/python.exe",
+    "isolation": "runtime/isolation-venv/Scripts/python.exe",
+    "comfy": "C:/path/to/ComfyUI/.venv/Scripts/python.exe"
+  },
+  "models": {
+    "birefnet_onnx": "runtime/models/birefnet-general.onnx",
+    "palm_onnx": "runtime/models/palm_detection_mediapipe_2023feb.onnx",
+    "sam2_runtime": "runtime/sam2-observer",
+    "da3_small": "runtime/models/DA3-SMALL",
+    "comfy_models": "C:/path/to/ComfyUI/models",
+    "fidelity_third_party": "runtime/fidelity-third-party",
+    "twodgs_runtime": "runtime/2dgs"
+  },
+  "gpu": {"cap_mib": 11776}
+}

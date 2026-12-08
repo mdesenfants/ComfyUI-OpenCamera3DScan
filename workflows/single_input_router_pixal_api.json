@@ -1,0 +1,372 @@
+{
+  "13": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "pixal3d_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "14": {
+    "class_type": "CLIPVisionLoader",
+    "inputs": {
+      "clip_name": "dino_v3_L_naf_fp32.safetensors"
+    }
+  },
+  "15": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "trellis_2_shape_vae_bf16.safetensors"
+    }
+  },
+  "16": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "trellis_2_texture_vae_bf16.safetensors"
+    }
+  },
+  "101": {
+    "class_type": "ImageFromBatch",
+    "inputs": {
+      "image": [
+        "2",
+        0
+      ],
+      "batch_index": 0,
+      "length": 1
+    }
+  },
+  "102": {
+    "class_type": "ImageFromBatch",
+    "inputs": {
+      "image": [
+        "2",
+        0
+      ],
+      "batch_index": 1,
+      "length": 1
+    }
+  },
+  "103": {
+    "class_type": "ImageFromBatch",
+    "inputs": {
+      "image": [
+        "2",
+        0
+      ],
+      "batch_index": 2,
+      "length": 1
+    }
+  },
+  "104": {
+    "class_type": "ImageFromBatch",
+    "inputs": {
+      "image": [
+        "2",
+        0
+      ],
+      "batch_index": 3,
+      "length": 1
+    }
+  },
+  "17": {
+    "class_type": "Pixal3DMultiViewConditioning",
+    "inputs": {
+      "clip_vision_model": [
+        "14",
+        0
+      ],
+      "front": [
+        "101",
+        0
+      ],
+      "left": [
+        "102",
+        0
+      ],
+      "back": [
+        "103",
+        0
+      ],
+      "right": [
+        "104",
+        0
+      ],
+      "fov": 45.0
+    }
+  },
+  "18": {
+    "class_type": "EmptyTrellis2LatentStructure",
+    "inputs": {
+      "batch_size": 1
+    }
+  },
+  "19": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "13",
+        0
+      ],
+      "positive": [
+        "17",
+        0
+      ],
+      "negative": [
+        "17",
+        1
+      ],
+      "latent_image": [
+        "18",
+        0
+      ],
+      "seed": 42,
+      "steps": 12,
+      "cfg": 7.5,
+      "sampler_name": "euler",
+      "scheduler": "normal",
+      "denoise": 1.0
+    }
+  },
+  "20": {
+    "class_type": "VaeDecodeStructureTrellis2",
+    "inputs": {
+      "samples": [
+        "19",
+        0
+      ],
+      "vae": [
+        "15",
+        0
+      ],
+      "resolution": "32"
+    }
+  },
+  "21": {
+    "class_type": "Trellis2ShapeStage",
+    "inputs": {
+      "positive": [
+        "17",
+        0
+      ],
+      "negative": [
+        "17",
+        1
+      ],
+      "voxel": [
+        "20",
+        0
+      ]
+    }
+  },
+  "22": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "13",
+        0
+      ],
+      "positive": [
+        "21",
+        0
+      ],
+      "negative": [
+        "21",
+        1
+      ],
+      "latent_image": [
+        "21",
+        2
+      ],
+      "seed": 42,
+      "steps": 12,
+      "cfg": 3.0,
+      "sampler_name": "euler",
+      "scheduler": "normal",
+      "denoise": 1.0
+    }
+  },
+  "23": {
+    "class_type": "VaeDecodeShapeTrellis",
+    "inputs": {
+      "samples": [
+        "22",
+        0
+      ],
+      "vae": [
+        "15",
+        0
+      ]
+    }
+  },
+  "230": {
+    "class_type": "RemeshMesh",
+    "inputs": {
+      "mesh": [
+        "23",
+        0
+      ],
+      "resolution": 512,
+      "sign_mode": "solid",
+      "sign_mode.fill": 20.0,
+      "sign_mode.qef": false,
+      "band": 1.0,
+      "project_back": 0.0,
+      "fix_poles": false,
+      "smooth_iters": 0,
+      "drop_small_components": 0.01,
+      "precluster_max_verts": 20000000
+    }
+  },
+  "24": {
+    "class_type": "Trellis2TextureStage",
+    "inputs": {
+      "positive": [
+        "17",
+        0
+      ],
+      "negative": [
+        "17",
+        1
+      ],
+      "shape_latent": [
+        "22",
+        0
+      ]
+    }
+  },
+  "25": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "13",
+        0
+      ],
+      "positive": [
+        "24",
+        0
+      ],
+      "negative": [
+        "24",
+        1
+      ],
+      "latent_image": [
+        "24",
+        2
+      ],
+      "seed": 42,
+      "steps": 12,
+      "cfg": 1.0,
+      "sampler_name": "euler",
+      "scheduler": "normal",
+      "denoise": 1.0
+    }
+  },
+  "26": {
+    "class_type": "VaeDecodeTextureTrellis",
+    "inputs": {
+      "samples": [
+        "25",
+        0
+      ],
+      "vae": [
+        "16",
+        0
+      ],
+      "shape_subdivides": [
+        "23",
+        1
+      ]
+    }
+  },
+  "27": {
+    "class_type": "UnwrapMesh",
+    "inputs": {
+      "mesh": [
+        "230",
+        0
+      ],
+      "segmenter": "pec",
+      "resolution": 1024,
+      "padding": 1,
+      "weld_distance": 0.0
+    }
+  },
+  "28": {
+    "class_type": "BakeTextureFromVoxel",
+    "inputs": {
+      "mesh": [
+        "27",
+        0
+      ],
+      "voxel_colors": [
+        "26",
+        0
+      ],
+      "texture_size": 2048
+    }
+  },
+  "29": {
+    "class_type": "ApplyTextureToMesh",
+    "inputs": {
+      "mesh": [
+        "27",
+        0
+      ],
+      "base_color": [
+        "28",
+        0
+      ],
+      "metallic": [
+        "28",
+        1
+      ],
+      "roughness": [
+        "28",
+        2
+      ]
+    }
+  },
+  "30": {
+    "class_type": "ValidateWatertightMesh",
+    "inputs": {
+      "mesh": [
+        "29",
+        0
+      ]
+    }
+  },
+  "31": {
+    "class_type": "SaveGLB",
+    "inputs": {
+      "mesh": [
+        "30",
+        0
+      ],
+      "filename_prefix": "public_e2e/router_pixal_watertight"
+    }
+  },
+  "1": {
+    "class_type": "OpenCamera3DScanRouter",
+    "inputs": {
+      "capture_path": "samsung_s21_converted",
+      "model_path": "",
+      "dense_frame_count": 24,
+      "tilt_tol_deg": 15.0,
+      "sample_stride": 1,
+      "manifest_path": "output/public_e2e/router_pixal_manifest.json"
+    }
+  },
+  "2": {
+    "class_type": "GateImageBatch",
+    "inputs": {
+      "enable": [
+        "1",
+        3
+      ],
+      "images": [
+        "1",
+        0
+      ]
+    }
+  }
+}

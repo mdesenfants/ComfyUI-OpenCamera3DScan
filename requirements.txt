@@ -1,0 +1,6 @@
+# Packages for ComfyUI's own Python (installed by ComfyUI-Manager or `pip install -r requirements.txt`).
+# ComfyUI already provides torch, numpy and Pillow. The heavy runtimes (DA3/Open3D, Mitsuba, ONNX
+# foreground models, optional 2DGS) live in separate virtual environments: see requirements/ and
+# docs/INSTALL.md. Do not install those into ComfyUI's environment.
+numpy>=1.26
+opencv-python-headless>=4.9

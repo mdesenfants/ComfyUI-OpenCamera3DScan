@@ -1,0 +1,30 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+# local configuration and install pointers (contain machine paths)
+opencamera3d.local.json
+orbit_workspace.json
+classifier_artifact*.json
+# never commit captures, outputs, weights or runtimes
+runtime/
+output/
+outputs/
+datasets/
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+*.onnx
+*.mp4
+*.zip
+# android build products and secrets
+android/**/build/
+android/**/.gradle/
+android/**/local.properties
+*.jks
+*.keystore
+*.gpg
+
+# viewer screenshots written by serve.py --allow-shots
+viewer/previews/
+

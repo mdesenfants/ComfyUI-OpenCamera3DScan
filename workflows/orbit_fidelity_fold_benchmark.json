@@ -1,0 +1,415 @@
+{
+  "last_node_id": 12,
+  "last_link_id": 8,
+  "nodes": [
+    {
+      "id": 10,
+      "type": "PrimitiveString",
+      "title": "Capture manifest (capture_manifest output of the overnight run)",
+      "pos": [
+        60,
+        60
+      ],
+      "size": [
+        420,
+        60
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "value",
+          "name": "value",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "value"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "STRING",
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            1,
+            2,
+            3
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PrimitiveString"
+      },
+      "widgets_values": [
+        ""
+      ]
+    },
+    {
+      "id": 11,
+      "type": "PrimitiveString",
+      "title": "Fold (held-out fold name, not ALL)",
+      "pos": [
+        60,
+        170
+      ],
+      "size": [
+        420,
+        60
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "value",
+          "name": "value",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "value"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "STRING",
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            4,
+            5,
+            6
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PrimitiveString"
+      },
+      "widgets_values": [
+        "A0"
+      ]
+    },
+    {
+      "id": 1,
+      "type": "TrellisPriorObserver",
+      "title": "TRELLIS.2 prior observer (train frames of the fold)",
+      "pos": [
+        540,
+        60
+      ],
+      "size": [
+        420,
+        190
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "capture_manifest",
+          "name": "capture_manifest",
+          "type": "STRING",
+          "link": 1,
+          "widget": {
+            "name": "capture_manifest"
+          }
+        },
+        {
+          "localized_name": "fold",
+          "name": "fold",
+          "type": "STRING",
+          "link": 4,
+          "widget": {
+            "name": "fold"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "prior_mesh_path",
+          "name": "prior_mesh_path",
+          "type": "STRING",
+          "links": [
+            7
+          ],
+          "slot_index": 0
+        },
+        {
+          "localized_name": "report",
+          "name": "report",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "TrellisPriorObserver"
+      },
+      "widgets_values": [
+        "",
+        "A0",
+        4,
+        1024,
+        "42,43",
+        11776,
+        "int8"
+      ]
+    },
+    {
+      "id": 2,
+      "type": "FidelityRefine",
+      "title": "Fidelity refinement + provenance GLB (train frames of the fold)",
+      "pos": [
+        1020,
+        60
+      ],
+      "size": [
+        420,
+        190
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "capture_manifest",
+          "name": "capture_manifest",
+          "type": "STRING",
+          "link": 2,
+          "widget": {
+            "name": "capture_manifest"
+          }
+        },
+        {
+          "localized_name": "prior_mesh_path",
+          "name": "prior_mesh_path",
+          "type": "STRING",
+          "link": 7,
+          "widget": {
+            "name": "prior_mesh_path"
+          }
+        },
+        {
+          "localized_name": "fold",
+          "name": "fold",
+          "type": "STRING",
+          "link": 5,
+          "widget": {
+            "name": "fold"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "mesh_path",
+          "name": "mesh_path",
+          "type": "STRING",
+          "links": [
+            8
+          ],
+          "slot_index": 0
+        },
+        {
+          "localized_name": "glb_path",
+          "name": "glb_path",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 1
+        },
+        {
+          "localized_name": "scope",
+          "name": "scope",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 2
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "FidelityRefine"
+      },
+      "widgets_values": [
+        "",
+        "",
+        "A0",
+        "b3_ls_e",
+        11776
+      ]
+    },
+    {
+      "id": 3,
+      "type": "FidelityBenchmark",
+      "title": "Frozen fidelity benchmark (held-out frames of the fold)",
+      "pos": [
+        1500,
+        60
+      ],
+      "size": [
+        420,
+        190
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "capture_manifest",
+          "name": "capture_manifest",
+          "type": "STRING",
+          "link": 3,
+          "widget": {
+            "name": "capture_manifest"
+          }
+        },
+        {
+          "localized_name": "mesh_path",
+          "name": "mesh_path",
+          "type": "STRING",
+          "link": 8,
+          "widget": {
+            "name": "mesh_path"
+          }
+        },
+        {
+          "localized_name": "fold",
+          "name": "fold",
+          "type": "STRING",
+          "link": 6,
+          "widget": {
+            "name": "fold"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "score_json_path",
+          "name": "score_json_path",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 0
+        },
+        {
+          "localized_name": "summary",
+          "name": "summary",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "FidelityBenchmark"
+      },
+      "widgets_values": [
+        "",
+        "",
+        "A0",
+        4,
+        false,
+        11776
+      ]
+    },
+    {
+      "id": 12,
+      "type": "MarkdownNote",
+      "pos": [
+        60,
+        300
+      ],
+      "size": [
+        420,
+        260
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "## Held-out fold benchmark\n\n1. Run `orbit_fidelity_overnight` (or `FullSuiteOrbitScan` with `stop_after = fidelity`) once and paste its `capture_manifest` output into **Capture manifest**.\n2. Set **Fold** to one of the capture's held-out folds (`A0`, `A1`, ...). The same fold feeds all three nodes, so the prior and the refinement see only that fold's training frames.\n3. `precision` on the prior node: `int8` (default) or `bf16` (needs the BF16 weights).\n\nOnly this workflow produces held-out evidence. `ALL` is the in-sample build and is refused by the benchmark."
+      ]
+    }
+  ],
+  "links": [
+    [
+      1,
+      10,
+      0,
+      1,
+      0,
+      "STRING"
+    ],
+    [
+      2,
+      10,
+      0,
+      2,
+      0,
+      "STRING"
+    ],
+    [
+      3,
+      10,
+      0,
+      3,
+      0,
+      "STRING"
+    ],
+    [
+      4,
+      11,
+      0,
+      1,
+      1,
+      "STRING"
+    ],
+    [
+      5,
+      11,
+      0,
+      2,
+      2,
+      "STRING"
+    ],
+    [
+      6,
+      11,
+      0,
+      3,
+      2,
+      "STRING"
+    ],
+    [
+      7,
+      1,
+      0,
+      2,
+      1,
+      "STRING"
+    ],
+    [
+      8,
+      2,
+      0,
+      3,
+      1,
+      "STRING"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 1,
+      "offset": [
+        0,
+        0
+      ]
+    }
+  },
+  "version": 0.4
+}

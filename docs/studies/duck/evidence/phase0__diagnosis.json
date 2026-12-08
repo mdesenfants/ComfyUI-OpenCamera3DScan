@@ -1,0 +1,118 @@
+{
+  "schema": "fidelity_diagnosis_v1",
+  "question": "Is the blobbiness a limit of the source video, of poses/material, or of our reconstruction method?",
+  "verdict": "Method-limited, not source-limited. The 595-view posterior is the hull/consensus prior with essentially no shape added; the source resolves the bill; poses and specular effects are not dominant.",
+  "evidence_files": {
+    "source": "phase0/source_stats.json, phase0/per_frame.json",
+    "pose_material": "phase0/pose_material.json",
+    "scripts": ["scripts/p0_source.py", "scripts/p0_pose_material.py", "scripts/fid_common.py"]
+  },
+  "ranked_causes": [
+    {
+      "rank": 1,
+      "cause": "The fit does not move the shape: posterior is its prior.",
+      "evidence": {
+        "mean_vertex_displacement_sfm_units": 0.00213,
+        "p95_displacement_sfm_units": 0.00538,
+        "mean_displacement_over_bbox_diagonal": 0.00042,
+        "mean_displacement_over_median_edge_length": 0.042,
+        "note": "Mean displacement is 4% of one mesh edge. Silhouette IoU of posterior and prior differ by +0.002 to +0.004."
+      },
+      "implication": "Shape quality is set by the prior (voxel visual hull / 337-view consensus). The regularized 80-160 px photometric loss has too little gradient or too little freedom to add concavities. Phase B must change the loss and parametrization, not just add views."
+    },
+    {
+      "rank": 2,
+      "cause": "Mesh resolution is coarser than the source can support.",
+      "evidence": {
+        "vertices": 15860,
+        "median_edge_native_px": 9.88,
+        "source_silhouette_edge_spread_native_px_median": 5.1,
+        "bill_native_px_short_x_long_median": [119, 188],
+        "note": "Edges are about 2x the source blur width. The bill spans only about 12-19 edges, so it is faceted. No remeshing was used in the fit."
+      },
+      "implication": "Target 2-5 native px edges, which is roughly 100-200k vertices, with continuous coarse-to-fine remeshing (B1)."
+    },
+    {
+      "rank": 3,
+      "cause": "The initial shape is a faceted hull; a smooth silhouette/colour loss cannot repair it.",
+      "evidence": {
+        "contour_error_native_px": {"mean_of_means": 10.9, "median_p95": 18.3, "median_hausdorff": 40.2},
+        "visual": "legacy_comparison/posterior_details.png shows voxel stair-stepping and no anatomy (bill underside, head-body groove, eye socket)."
+      },
+      "implication": "Mean contour error of about 11 px is more than twice the 5.1 px edge spread of the photos, so silhouette-level misfit is recoverable but unaddressed. Add a normal or shading cue (B2) and a better prior (B3 TRELLIS.2, scored against photo edges), and report contour/edge metrics at native resolution."
+    },
+    {
+      "rank": 4,
+      "cause": "Evaluation criteria reward blobs.",
+      "evidence": "IoU 0.89-0.98 and mean contour error 10.9 px coexist with a faceted surface; 160 px crops cannot see a bill edge; the held-out set was 3/640 frames.",
+      "implication": "Phase A anti-blob benchmark."
+    }
+  ],
+  "ruled_out_or_minor": [
+    {
+      "factor": "Source resolution / codec",
+      "evidence": {
+        "container": "H.264 High L4.2, 33.2 Mb/s, 1920x1080 rotated to 1080x1920, 906 frames",
+        "i_frame_vs_p_frame_sharpness": "no difference",
+        "ingest_jpeg_vs_video_decode_psnr_db": 40.2,
+        "bill_size_native_px": [119, 188],
+        "fit_dataset_scale": 0.311
+      },
+      "verdict": "Bill is well resolved. Effective resolution is limited to about 5 px by blur and optics. The dataset scale (0.31x) matches that, so resolution is not the primary bottleneck. Features finer than about 5-10 native px are not recoverable and any sharper detail must be labelled inferred."
+    },
+    {
+      "factor": "Pose accuracy",
+      "evidence": {
+        "neighbour_frame_shift_object_roi_median_px_at_offset_1": 0.57,
+        "neighbour_frame_shift_bill_roi_median_px_at_offset_1": 0.63,
+        "bill_roi_median_px_at_offset_8": 1.25,
+        "fused_7frame_sharpness_ratio_bill_raw": 1.115,
+        "fused_7frame_sharpness_ratio_bill_after_translation_refinement": 1.120
+      },
+      "verdict": "Poses are sub-pixel at native resolution. Fusing neighbouring frames through the surface does not blur (ratio >1) and per-frame translation refinement changes sharpness by 0.4%. The small growth with offset at the bill suggests residual surface error there, not pose error. Rolling shutter, distortion and intrinsics were not tested individually; the fused-sharpness test bounds their combined effect on the bill at under 1%. B0 pose refinement is low priority."
+    },
+    {
+      "factor": "Specular glare bending the shape",
+      "evidence": {
+        "mean_highlight_frequency_per_vertex": 0.003,
+        "highlight_area_fraction_median": 0.0033,
+        "residual_share_in_highlights_median": 0.0087,
+        "residual_enrichment_in_highlight_pixels": 2.66,
+        "pearson_vertex_displacement_vs_highlight_frequency": -0.018
+      },
+      "verdict": "Highlights cover 0.3% of object pixels and carry 0.9% of the cross-view residual. Displacement is uncorrelated with highlight frequency. Material is not the dominant cause. A highlight mask stays in the fit as a cheap guard (B0, low priority)."
+    },
+    {
+      "factor": "Motion blur",
+      "evidence": {
+        "gyro_perpendicular_rate_rad_s_median_p95": [0.231, 0.574],
+        "implied_blur_px_median_at_assumed_1_60s": 5.6,
+        "implied_blur_px_median_at_assumed_1_120s": 2.8,
+        "exposure_time_recorded": false,
+        "laplacian_variance_vs_gyro_rate_corr": -0.36
+      },
+      "verdict": "Blur is real but frame-dependent and the exposure time was not recorded, so the 1/60 and 1/120 s bounds are assumptions. Weight frames by measured sharpness (best frames 73-91, 118-131, 865, 872; worst 741-764, 244, 480) rather than dropping them."
+    }
+  ],
+  "decisions_for_phase_b": {
+    "run_first": [
+      "B1 native-resolution crops, continuous coarse-to-fine remeshing to 100k+ vertices and an annealed smoothing regularizer",
+      "B2 normal-supervised loss from a third estimator that is not an evaluation estimator",
+      "B3 TRELLIS.2 prior (1024^3 and 1536^3, INT8/offload first, cost measured), used as initialization and weak regularizer, with provenance labels and the photo-edge guard"
+    ],
+    "run_late_or_skip": [
+      "B0 pose/intrinsics/rolling-shutter refinement: low expected gain",
+      "B0 material/highlight handling: keep a highlight mask only"
+    ],
+    "frame_weighting": "Weight frames by per-frame sharpness from per_frame.json."
+  },
+  "caveats": [
+    "Exposure time is unknown, so blur bounds are assumptions.",
+    "Silhouette edge spread includes natural rounding and depth of field, not only blur.",
+    "Phase-correlation shifts have a floor of about 0.5 px, so sub-0.5 px pose error is not resolvable by this test.",
+    "Contour error uses the posterior raycast against masks; undetected-mask frames and unregistered frames 362-514 are in the tail (p95 of p95 is 135 px).",
+    "No physical caliper truth exists; fold scores will measure the method, not the final refit.",
+    "Frame 300 was used for the JPEG-vs-video check; an object-only comparison was not done."
+  ],
+  "limits": "If B1-B3 do not improve held-out normal and edge scores, the bill cannot be shown to be better than the prior from this capture. A second, closer capture at higher and lower elevation (4K, locked exposure) plus caliper measurements is recommended either way."
+}

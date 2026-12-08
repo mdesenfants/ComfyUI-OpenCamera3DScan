@@ -1,0 +1,30 @@
+# "da3" runtime: Depth Anything 3, Open3D meshing/TSDF, COLMAP bootstrap and the fidelity scripts.
+# Tested on Windows 11 with Python 3.12.10 and CUDA 13.0 wheels (RTX 3060 12 GB). scripts/setup_dense_runtime.ps1
+# creates this environment; the versions below are what was tested, not hard minimums.
+#   python -m pip install torch==2.14.1 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cu130
+#   python -m pip install -r requirements/da3-runtime.txt
+#   git clone https://github.com/ByteDance-Seed/Depth-Anything-3 && git -C Depth-Anything-3 checkout 3d835ec1a5802d64a8b8b15f817a1ab54809bfe4
+#   python -m pip install -e Depth-Anything-3
+xformers==0.0.36
+numpy==1.26.4
+scipy==1.17.1
+open3d==0.20.0
+trimesh==5.2.2
+fast-simplification==0.2.0
+opencv-python==4.11.0.86
+Pillow==13.0.0
+scikit-image==0.26.0
+pycolmap==4.2.1
+safetensors==0.8.0
+einops==0.8.2
+addict
+psutil==7.2.2
+remotezip==0.12.6
+# Fidelity benchmark metrics and estimators (only needed for the fidelity lane):
+lpips==0.1.4
+DISTS-pytorch==0.1
+transformers==5.27.0
+diffusers==0.43.0
+huggingface-hub==2.4.0
+accelerate==1.16.0
+# The fidelity estimators also need source checkouts (MoGe, utils3d-moge, StableNormal); see docs/FIDELITY.md.

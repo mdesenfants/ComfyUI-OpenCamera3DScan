@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenCamera 3D Scan viewer</title>
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; height: 100%; background: #1b1f24; color: #e6e6e6; font: 13px/1.4 system-ui, Segoe UI, sans-serif; overflow: hidden; }
+  #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  #c:active { cursor: grabbing; }
+  .panel { position: fixed; left: 10px; top: 10px; background: rgba(20,24,28,.86); border: 1px solid #39424c; border-radius: 6px; padding: 8px 10px; max-width: 360px; }
+  .panel h1 { font-size: 13px; margin: 0 0 4px; word-break: break-all; }
+  .panel small { color: #9aa4ae; }
+  .row { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  button, label.btn { background: #2b333b; color: #e6e6e6; border: 1px solid #46515c; border-radius: 4px; padding: 3px 8px; cursor: pointer; font: inherit; }
+  button.on { background: #3b6ea5; border-color: #5b95d0; }
+  button:hover, label.btn:hover { border-color: #8fb4dc; }
+  button:disabled { opacity: .45; cursor: default; }
+  #file { display: none; }
+  #legend { margin-top: 6px; display: none; }
+  #legend i { display: inline-block; width: 10px; height: 10px; margin: 0 4px 0 8px; border: 1px solid #0006; vertical-align: -1px; }
+  #ramp { height: 10px; width: 200px; border-radius: 2px; background: linear-gradient(90deg, #440154, #3b528b, #21918c, #5ec962, #fde725); }
+  #status { position: fixed; right: 10px; bottom: 8px; color: #9aa4ae; text-align: right; }
+  #err { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: #1b1f24; color: #ff8a80; padding: 20px; text-align: center; }
+  #empty { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; color: #9aa4ae; pointer-events: none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="empty">No model loaded. Use "Open GLB…" or drop a .glb file here.</div>
+<div class="panel">
+  <h1 id="title">OpenCamera 3D Scan viewer</h1>
+  <small id="info">loading…</small>
+  <div class="row" id="modes">
+    <button data-mode="colour" class="on">Colour</button>
+    <button data-mode="provenance">Provenance</button>
+    <button data-mode="uncertainty">Uncertainty</button>
+    <button data-mode="clay">Clay</button>
+  </div>
+  <div id="legend"></div>
+  <div class="row">
+    <button id="spin">Auto-rotate</button>
+    <button id="wire">Wireframe</button>
+    <button data-view="front">Front</button>
+    <button data-view="back">Back</button>
+    <button data-view="left">Left</button>
+    <button data-view="right">Right</button>
+    <button data-view="top">Top</button>
+    <button data-view="low">Low</button>
+    <button id="reset">Reset</button>
+    <label class="btn" for="file">Open GLB…</label><input id="file" type="file" accept=".glb,model/gltf-binary">
+  </div>
+  <small>Drag to orbit, right-drag or Shift-drag to pan, wheel/pinch to zoom.</small><br>
+  <small id="scope"></small>
+</div>
+<div id="status"></div>
+<div id="err"></div>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/jsm/" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const $ = (id) => document.getElementById(id);
+const canvas = $('c'), infoEl = $('info'), statusEl = $('status'), legendEl = $('legend');
+const showError = (m) => { const e = $('err'); e.style.display = 'flex'; e.textContent = m; };
+const text = (el, s) => { el.textContent = s || ''; };
+
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x1b1f24);
+const camera = new THREE.PerspectiveCamera(35, 1, 0.01, 1000);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.autoRotateSpeed = 1.2;
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 1.1));
+const key = new THREE.DirectionalLight(0xffffff, 2.2);
+const fill = new THREE.DirectionalLight(0xbfd4ff, 0.7);
+scene.add(key, fill, key.target);
+
+const DEFAULT_CODES = { 0: 'measured', 1: 'measured+prior', 2: 'prior-only' };
+let META = { up_world: [0, 1, 0], provenance_codes: DEFAULT_CODES, has_model: false };
+try { const r = await fetch('./meta.json'); if (r.ok) META = { ...META, ...(await r.json()) }; } catch (e) { /* opened without serve.py */ }
+
+let obj = null, geom = null, mat = null, center = new THREE.Vector3(), radius = 1;
+const up = new THREE.Vector3(0, 1, 0);
+let attrs = {}, colourAttr = null, mode = 'colour', objectUrl = null;
+const state = { loaded: false, frames: 0, vertices: 0, triangles: 0, mode, error: null, source: null, attributes: [] };
+window.__viewer = { THREE, camera, controls, scene, renderer, state, setMode: (m) => setMode(m), setView: (v) => setView(v), loadModel: (u, m) => loadModel(u, m) };
+
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+resize();
+
+function ramp(t) { // viridis-like
+  const s = [[0.267, 0.005, 0.329], [0.231, 0.322, 0.545], [0.129, 0.569, 0.549], [0.369, 0.789, 0.383], [0.993, 0.906, 0.144]];
+  t = Math.min(Math.max(t, 0), 1) * 4;
+  const i = Math.min(3, Math.floor(t)), f = t - i;
+  return s[i].map((v, k) => v + (s[i + 1][k] - v) * f);
+}
+const srgbToLin = (c) => c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function setLegend(html) { legendEl.innerHTML = html; legendEl.style.display = html ? 'block' : 'none'; }
+
+function buildColours(kind, meta) {
+  const n = geom.getAttribute('position').count;
+  const out = new Float32Array(n * 3);
+  const put = (i, c) => { out[3 * i] = srgbToLin(c[0]); out[3 * i + 1] = srgbToLin(c[1]); out[3 * i + 2] = srgbToLin(c[2]); };
+  if (kind === 'provenance' && attrs.prov) {
+    const pal = { 0: [0.27, 0.75, 0.35], 1: [0.95, 0.78, 0.16], 2: [0.86, 0.27, 0.23] };
+    const hex = { 0: '#46bf59', 1: '#f2c729', 2: '#db453b' };
+    for (let i = 0; i < n; i++) put(i, pal[Math.round(attrs.prov.getX(i))] || [0.5, 0.5, 0.5]);
+    const codes = meta.provenance_codes || DEFAULT_CODES;
+    setLegend(Object.keys(hex).map((k) => `<i style="background:${hex[k]}"></i>${esc(codes[k] || k)}`).join(' ') + ' <i style="background:#808080"></i>other');
+  } else if (kind === 'uncertainty' && attrs.unc) {
+    const v = new Float32Array(n);
+    for (let i = 0; i < n; i++) v[i] = attrs.unc.getX(i);
+    const sorted = Float32Array.from(v).sort();
+    const lo = sorted[Math.floor(n * 0.02)], hi = sorted[Math.min(n - 1, Math.floor(n * 0.98))];
+    for (let i = 0; i < n; i++) put(i, ramp((v[i] - lo) / Math.max(hi - lo, 1e-9)));
+    const units = meta.units ? `, ${esc(meta.units)}` : '';
+    const note = meta.uncertainty_note ? `; ${esc(meta.uncertainty_note)}` : '';
+    setLegend(`<div id="ramp"></div>${lo.toPrecision(3)} to ${hi.toPrecision(3)} (2nd-98th percentile${units}${note})`);
+  } else {
+    return null;
+  }
+  return new THREE.BufferAttribute(out, 3);
+}
+
+function setMode(m) {
+  mode = m; state.mode = m;
+  document.querySelectorAll('#modes button').forEach((b) => b.classList.toggle('on', b.dataset.mode === m));
+  if (!geom) return;
+  setLegend('');
+  if (m === 'clay') {
+    mat.vertexColors = false; mat.color.set(0xc9ccd0);
+  } else if (m === 'colour') {
+    if (colourAttr) { geom.setAttribute('color', colourAttr); mat.vertexColors = true; mat.color.set(0xffffff); }
+    else { mat.vertexColors = false; mat.color.set(0xc9ccd0); setLegend('no vertex colours in this GLB'); }
+  } else {
+    const c = buildColours(m, state.meta || META);
+    if (c) { geom.setAttribute('color', c); mat.vertexColors = true; mat.color.set(0xffffff); }
+    else { setLegend(`attribute _${m.toUpperCase()} not present in this GLB`); }
+  }
+  mat.needsUpdate = true;
+}
+
+// glTF convention after the up rotation: +Y up, +Z towards the default "front" camera.
+function setView(v) {
+  const d = radius * 2.3;
+  const presets = { front: [0, 20], back: [180, 20], left: [-90, 20], right: [90, 20], top: [0, 85], low: [30, -10], default: [35, 25] };
+  const [az, el] = presets[v] || presets.default;
+  const a = THREE.MathUtils.degToRad(az), e = THREE.MathUtils.degToRad(el);
+  const dir = new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e));
+  camera.position.copy(center).addScaledVector(dir, d);
+  camera.up.copy(up);
+  controls.target.copy(center);
+  controls.update();
+}
+
+function disposeCurrent() {
+  if (!obj) return;
+  scene.remove(obj);
+  obj.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+  obj = null; geom = null; mat = null; attrs = {}; colourAttr = null;
+  state.loaded = false;
+}
+
+function loadModel(url, meta) {
+  meta = { up_world: [0, 1, 0], provenance_codes: DEFAULT_CODES, ...meta };
+  $('empty').style.display = 'none';
+  infoEl.textContent = 'loading model…';
+  text($('title'), meta.title || 'model');
+  document.title = `${meta.title || 'model'}: OpenCamera 3D Scan viewer`;
+  text($('scope'), [meta.scope && `Scope: ${meta.scope}.`, meta.notes].filter(Boolean).join(' '));
+  return new Promise((resolve) => new GLTFLoader().load(url, (gltf) => {
+    disposeCurrent();
+    let src = null;
+    gltf.scene.traverse((o) => { if (o.isMesh && !src) src = o; });
+    if (!src) { state.error = 'GLB has no mesh'; showError(state.error); resolve(false); return; }
+    geom = src.geometry;
+    const names = Object.keys(geom.attributes);
+    attrs = { prov: geom.getAttribute('_provenance'), unc: geom.getAttribute('_uncertainty') };
+    colourAttr = geom.getAttribute('color') || null;
+    if (colourAttr && colourAttr.itemSize === 4) { // drop alpha
+      const n = colourAttr.count, o = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) { o[3 * i] = colourAttr.getX(i); o[3 * i + 1] = colourAttr.getY(i); o[3 * i + 2] = colourAttr.getZ(i); }
+      colourAttr = new THREE.BufferAttribute(o, 3);
+    }
+    if (!geom.getAttribute('normal')) geom.computeVertexNormals();
+    mat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: !!colourAttr, roughness: 0.55, metalness: 0.0, side: THREE.DoubleSide });
+    obj = new THREE.Mesh(geom, mat);
+    src.updateWorldMatrix(true, false);
+    obj.applyMatrix4(src.matrixWorld);
+    // Rotate the model's gravity-up (from metadata) onto +Y so orbiting stays upright.
+    const upWorld = new THREE.Vector3(...meta.up_world).normalize();
+    obj.quaternion.premultiply(new THREE.Quaternion().setFromUnitVectors(upWorld, up));
+    obj.updateMatrixWorld(true);
+    scene.add(obj);
+    const box = new THREE.Box3().setFromObject(obj);
+    box.getCenter(center);
+    radius = Math.max(box.getBoundingSphere(new THREE.Sphere()).radius, 1e-6);
+    camera.near = radius / 100; camera.far = radius * 100; camera.updateProjectionMatrix();
+    controls.minDistance = radius * 0.3; controls.maxDistance = radius * 12;
+    key.position.copy(center).add(new THREE.Vector3(radius * 2, radius * 3, radius * 2));
+    key.target.position.copy(center);
+    fill.position.copy(center).add(new THREE.Vector3(-radius * 3, radius, -radius * 2));
+    const nv = geom.getAttribute('position').count;
+    const nt = geom.index ? geom.index.count / 3 : nv / 3;
+    Object.assign(state, { vertices: nv, triangles: nt, loaded: true, error: null, attributes: names, meta, source: meta.title || url });
+    infoEl.textContent = `${nv.toLocaleString()} vertices, ${Math.round(nt).toLocaleString()} triangles. Attributes: ${names.join(', ')}`;
+    document.querySelector('#modes button[data-mode="provenance"]').disabled = !attrs.prov;
+    document.querySelector('#modes button[data-mode="uncertainty"]').disabled = !attrs.unc;
+    setView('default');
+    setMode('colour');
+    resolve(true);
+  }, (e) => { if (e.total) infoEl.textContent = `loading model… ${(100 * e.loaded / e.total).toFixed(0)}%`; },
+  (err) => { state.error = String(err); showError('Failed to load model: ' + err); resolve(false); }));
+}
+
+function openLocal(file) {
+  if (!file) return;
+  if (objectUrl) URL.revokeObjectURL(objectUrl);
+  objectUrl = URL.createObjectURL(file);
+  // A locally opened file has no sidecar metadata, so assume glTF +Y up.
+  loadModel(objectUrl, { title: file.name, notes: 'Opened locally; no sidecar metadata, assuming +Y up.' });
+}
+
+document.querySelectorAll('#modes button').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
+document.querySelectorAll('button[data-view]').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
+$('reset').addEventListener('click', () => { controls.autoRotate = false; $('spin').classList.remove('on'); setView('default'); });
+$('spin').addEventListener('click', (e) => { controls.autoRotate = !controls.autoRotate; e.target.classList.toggle('on', controls.autoRotate); });
+$('wire').addEventListener('click', (e) => { if (mat) { mat.wireframe = !mat.wireframe; e.target.classList.toggle('on', mat.wireframe); } });
+$('file').addEventListener('change', (e) => openLocal(e.target.files[0]));
+window.addEventListener('dragover', (e) => e.preventDefault());
+window.addEventListener('drop', (e) => { e.preventDefault(); openLocal(e.dataTransfer.files[0]); });
+
+if (META.has_model) {
+  loadModel('./model.glb', META);
+} else {
+  $('empty').style.display = 'flex';
+  infoEl.textContent = 'no model selected';
+}
+
+let last = performance.now(), acc = 0, fr = 0;
+renderer.setAnimationLoop((t) => {
+  controls.update();
+  renderer.render(scene, camera);
+  state.frames++;
+  fr++; acc += t - last; last = t;
+  if (acc > 1000) { statusEl.textContent = `${(fr * 1000 / acc).toFixed(0)} fps`; acc = 0; fr = 0; }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,340 @@
+{
+ "schema": "fid_trials_v1",
+ "rule": "hyperparameters are chosen on screening folds A0 and E1 only (no-photo stride-4 screen, ~17-19 held-out frames each); A1, A2, E0 stay untouched until the top-two candidates run there. Every trial is listed, including failures. Screening ran on the as-yet-unfrozen but unchanged benchmark code; all finalists are re-scored after FROZEN.json exists.",
+ "reference_hull_perfold": {
+  "A0": {
+   "nerr": 32.886,
+   "lt22": 0.3202,
+   "hfcorr": 0.0056,
+   "ef2": 0.0598,
+   "iou": 0.8986
+  },
+  "E1": {
+   "nerr": 33.165,
+   "lt22": 0.2499,
+   "hfcorr": 0.0102,
+   "ef2": 0.034,
+   "iou": 0.8876
+  }
+ },
+ "trials": [
+  {
+   "id": "b12_v1",
+   "change": "hull init, MoGe-2 normals, lap 2.0/0.5 nc 0.05/0.02",
+   "A0": {
+    "nerr": 24.77,
+    "lt22": 0.42,
+    "hfcorr": 0.045,
+    "ef2": 0.0395,
+    "iou": 0.9187
+   },
+   "E1": {
+    "nerr": 28.12,
+    "lt22": 0.321,
+    "hfcorr": 0.032,
+    "ef2": 0.0276,
+    "iou": 0.9075
+   },
+   "note": "edge F@2px below hull: noisy surface"
+  },
+  {
+   "id": "b12_v2",
+   "change": "v1 with 4x regularisation (lap 8/2, nc 0.2/0.1)",
+   "A0": {
+    "nerr": 22.48,
+    "lt22": 0.484,
+    "hfcorr": 0.139,
+    "ef2": 0.0543,
+    "iou": 0.9193
+   },
+   "E1": {
+    "nerr": 26.27,
+    "lt22": 0.343,
+    "hfcorr": 0.062,
+    "ef2": 0.048,
+    "iou": 0.9125
+   },
+   "note": "best balanced so far"
+  },
+  {
+   "id": "b12_v3",
+   "change": "v1 with 16x regularisation (lap 32/8, nc 0.8/0.4)",
+   "A0": {
+    "nerr": 23.2,
+    "lt22": 0.488,
+    "hfcorr": 0.155,
+    "ef2": 0.0509,
+    "iou": 0.9237
+   },
+   "E1": {
+    "nerr": 27.88,
+    "lt22": 0.311,
+    "hfcorr": 0.072,
+    "ef2": 0.0362,
+    "iou": 0.9266
+   },
+   "note": "over-regularised on E1 (nerr, ef2 worse than v2)"
+  },
+  {
+   "id": "b12_v2_hi",
+   "change": "v2 + third ~460k-vertex stage (lap 0.5, nc 0.05)",
+   "A0": {
+    "nerr": 21.11,
+    "lt22": 0.501,
+    "hfcorr": 0.164,
+    "ef2": 0.0619,
+    "iou": 0.9155
+   },
+   "E1": {
+    "nerr": 24.98,
+    "lt22": 0.374,
+    "hfcorr": 0.073,
+    "ef2": 0.0516,
+    "iou": 0.9097
+   },
+   "note": "best nerr and ef2 on both folds; leading candidate"
+  },
+  {
+   "id": "b12_v2_ps30",
+   "change": "v2 with Taubin pre-smooth 30 (vs 10)",
+   "A0": {
+    "nerr": 22.69,
+    "lt22": 0.48,
+    "hfcorr": 0.143,
+    "ef2": 0.0521,
+    "iou": 0.9167
+   },
+   "E1": {
+    "nerr": 26.22,
+    "lt22": 0.344,
+    "hfcorr": 0.073,
+    "ef2": 0.0316,
+    "iou": 0.9145
+   },
+   "note": "no gain over v2"
+  },
+  {
+   "id": "b12_v2_long",
+   "change": "v2 with 3x cycles",
+   "A0": {
+    "nerr": 22.15,
+    "lt22": 0.496,
+    "hfcorr": 0.126,
+    "ef2": 0.0606,
+    "iou": 0.9254
+   },
+   "E1": {
+    "nerr": 27.18,
+    "lt22": 0.328,
+    "hfcorr": 0.079,
+    "ef2": 0.032,
+    "iou": 0.9288
+   },
+   "note": "more steps = more noise fitting on E1; resolution helps more than steps"
+  },
+  {
+   "id": "trellis_prior_raw",
+   "change": "B3: fused TRELLIS.2 prior (6 outputs, train views only, INT8 convrot), scored with no refinement",
+   "A0": {
+    "nerr": 13.43,
+    "lt22": 0.723,
+    "hfcorr": 0.394,
+    "ef2": 0.113,
+    "iou": 0.937
+   },
+   "note": "best A0 candidate by far; prior-only generative detail, confirmed by held-out photo-derived normals/edges (guard passes on A0)"
+  },
+  {
+   "id": "b3_init",
+   "change": "init from TRELLIS prior decimated to 58k faces, v2_hi regularisers, per-vertex Adam",
+   "A0": {
+    "nerr": 17.32,
+    "lt22": 0.625,
+    "hfcorr": 0.204,
+    "ef2": 0.1,
+    "iou": 0.948
+   },
+   "note": "refinement loses detail relative to the raw prior (decimation + position Laplacian + noisy MoGe-2 normals) but raises IoU"
+  },
+  {
+   "id": "b3_init_pull",
+   "change": "b3_init plus weak prior-SDF pull",
+   "A0": {
+    "nerr": 16.79,
+    "lt22": 0.637,
+    "hfcorr": 0.2,
+    "ef2": 0.094,
+    "iou": 0.949
+   },
+   "note": "pull weights 0.02->0.005 were too small to matter"
+  },
+  {
+   "id": "b3_fine_a",
+   "change": "ABORTED: prior init at ~900k faces, free per-vertex Adam, displacement Laplacian",
+   "status": "aborted_failed",
+   "note": "silhouette terms out and contour looked to rise (0.62->2.7, 37->42) during the fit and the run was killed early on that reading. Caveat found later: the logged out/contour values come from a different 6-frame batch each cycle, so they are noisy; the abort was a judgement call on a noisy signal, not a measured held-out result. Never scored."
+  },
+  {
+   "id": "b3_fine_b",
+   "change": "ABORTED: variant of b3_fine_a with stronger regularisation",
+   "status": "aborted_failed",
+   "note": "same failure mode as b3_fine_a. Killed; no score."
+  },
+  {
+   "id": "b3_ls_a",
+   "change": "TRELLIS prior at 900k faces refined through LargeSteps (lambda 30) displacements; MoGe-2 normals + silhouette; lr 0.1->0.02",
+   "A0": {
+    "nerr": 14.83,
+    "lt22": 0.687,
+    "hfcorr": 0.267,
+    "ef2": 0.176,
+    "iou": 0.958
+   },
+   "note": "better silhouette/edges than raw prior but loses normal accuracy and mid-frequency detail (lr too large)"
+  },
+  {
+   "id": "b3_ls_b",
+   "change": "as b3_ls_a with lambda 150",
+   "A0": {
+    "nerr": 15.07,
+    "lt22": 0.688,
+    "hfcorr": 0.235,
+    "ef2": 0.142,
+    "iou": 0.96
+   },
+   "note": "wider smoothing kernel did not help"
+  },
+  {
+   "id": "b3_ls_c",
+   "change": "as b3_ls_a with w_normal 0.25",
+   "A0": {
+    "nerr": 15.97,
+    "lt22": 0.66,
+    "hfcorr": 0.213,
+    "ef2": 0.131,
+    "iou": 0.958
+   },
+   "note": "down-weighting the normal term made normals worse: the term is useful, the step size was the problem"
+  },
+  {
+   "id": "b3_ls_d",
+   "change": "as b3_ls_a with lr 0.03->0.005",
+   "A0": {
+    "nerr": 13.69,
+    "lt22": 0.726,
+    "hfcorr": 0.387,
+    "ef2": 0.159,
+    "iou": 0.9545
+   },
+   "note": "keeps the prior's normals (13.7 vs 13.4) and mid-frequency detail while raising IoU 0.937->0.955 and edge F@2px 0.113->0.159 on A0. On E1 it does NOT hold up: see b3_ls_d E1 below."
+  },
+  {
+   "id": "b3_ls_d_E1",
+   "change": "b3_ls_d on the E1 screening fold",
+   "E1": {
+    "nerr": 16.25,
+    "lt22": 0.6745,
+    "hfcorr": 0.294,
+    "ef2": 0.071,
+    "iou": 0.940
+   },
+   "note": "worse than the raw E1 prior on hfcorr (0.294 vs 0.364) and edge F@2px (0.071 vs 0.096), equal on nerr. The A0 gain of d did not replicate; lr 0.03 is still too large for E1."
+  },
+  {
+   "id": "b3_ls_e",
+   "change": "as b3_ls_a with lr 0.012->0.002",
+   "A0": {
+    "nerr": 13.42,
+    "lt22": 0.733,
+    "hfcorr": 0.421,
+    "ef2": 0.149,
+    "iou": 0.950
+   },
+   "E1": {
+    "nerr": 15.85,
+    "lt22": 0.693,
+    "hfcorr": 0.373,
+    "ef2": 0.0946,
+    "iou": 0.936
+   },
+   "note": "ONLY recipe at least as good as the raw prior on both screening folds for normals and mid-frequency correlation (A0 13.43->13.42, E1 16.26->15.85), with IoU +0.013/+0.008 and edge F@2px +0.036 on A0 and equal on E1. Chosen over d because d's A0 gain did not replicate on E1."
+  },
+  {
+   "id": "trellis_prior_raw_ablations",
+   "change": "A0 raw prior variants: 1536^3 (r1536) and a single view set (single), versus the fused 6-output 1024^3 prior",
+   "A0": {
+    "r1536": {"nerr": 14.95, "hfcorr": 0.171, "ef2": 0.0586, "iou": 0.940},
+    "single": {"nerr": 15.24, "hfcorr": 0.186, "ef2": 0.0537, "iou": 0.929},
+    "fused_6_1024": {"nerr": 13.43, "hfcorr": 0.3935, "ef2": 0.1128, "iou": 0.937}
+   },
+   "note": "fusing three view sets x two seeds at 1024^3 beats both a single 1536^3 generation and a single view set, so the spread/ensemble is what helps, not resolution"
+  },
+  {
+   "id": "baselines_nophoto_screen",
+   "change": "no-photo stride-4 scores of the existing models on A0/E1 (all in-sample except the hull)",
+   "A0": {
+    "hull": 32.89, "posterior_595": 33.22, "consensus_337": 31.28, "pixal_mv_a": 18.18, "trellis_24": 18.11, "pixal_legacy": 20.74, "2dgs_legacy": 33.45
+   },
+   "E1": {
+    "hull": 33.17, "posterior_595": 33.89, "consensus_337": 31.22, "pixal_mv_a": 17.65, "trellis_24": 16.99, "pixal_legacy": 24.37, "2dgs_legacy": 34.98
+   },
+   "note": "values are normal error (deg). The 595-view posterior is no better than the plain hull at normals despite IoU 0.935."
+  },
+  {
+   "id": "b3_ls_e_confirmation_A1_A2_E0",
+   "change": "b3_ls_e (chosen on A0/E1) fitted unchanged on the three confirmation folds from each fold's own train-only TRELLIS prior; no-photo stride-4 scores",
+   "A1": {"raw_prior": {"nerr": 15.61, "lt22": 0.655, "hfcorr": 0.245, "ef2": 0.0702, "iou": 0.929},
+          "b3_ls_e": {"nerr": 14.28, "lt22": 0.697, "hfcorr": 0.281, "ef2": 0.0588, "iou": 0.944}},
+   "A2": {"raw_prior": {"nerr": 12.21, "lt22": 0.800, "hfcorr": 0.190, "ef2": 0.1175, "iou": 0.938},
+          "b3_ls_e": {"nerr": 11.67, "lt22": 0.812, "hfcorr": 0.221, "ef2": 0.1207, "iou": 0.957}},
+   "E0": {"raw_prior": {"nerr": 12.63, "lt22": 0.822, "hfcorr": 0.163, "ef2": 0.1076, "iou": 0.943},
+          "b3_ls_e": {"nerr": 11.93, "lt22": 0.841, "hfcorr": 0.177, "ef2": 0.1040, "iou": 0.954}},
+   "hull_nerr": {"A1": 31.53, "A2": 28.32, "E0": 21.26},
+   "note": "the choice replicates: normal error, lt22, mid-frequency correlation and IoU all improve over the raw prior on every confirmation fold. Edge F@2px is not uniformly better (A1 0.070->0.059, E0 0.108->0.104), so the edge claim is only supported on A0 and A2."
+  },
+  {
+   "id": "trellis_prior_raw_confirmation_A1_A2_E0",
+   "change": "raw fused TRELLIS prior (6 outputs, 1024^3, INT8) built per fold on train frames only, scored with no photo metrics at stride 4",
+   "nerr": {"A1": 15.61, "A2": 12.21, "E0": 12.63},
+   "hull_nerr": {"A1": 31.53, "A2": 28.32, "E0": 21.26},
+   "note": "the prior alone is already far better than any hull-based or photometric-only fit on all five folds, including the low-elevation E0 fold"
+  },
+  {
+   "id": "photo_scored_finalists_vs_baselines",
+   "change": "post-freeze photo scoring (benchmark freeze 426576d7...) of b3_ls_e and the raw fused TRELLIS prior on all five folds, stride 2, 239 paired held-out frames, paired block-bootstrap",
+   "b3_ls_e_vs_posterior_595": {"targets_met": "6/6 plus IoU guard ok",
+    "normals.err_med": {"cand": 12.88, "ref": 30.21, "delta": -17.33, "ci": [-18.34, -16.34]},
+    "normals.nedge_f2": {"cand": 0.113, "ref": 0.0389, "delta": 0.0741},
+    "normals.mid_hf_corr": {"cand": 0.272, "ref": 0.0668, "delta": 0.205},
+    "photo.lpips": {"cand": 0.104, "ref": 0.161}, "photo.dists": {"cand": 0.1138, "ref": 0.1619}, "photo.grad_ssim": {"cand": 0.8164, "ref": 0.7707},
+    "iou": {"cand": 0.9441, "ref": 0.9378, "delta": 0.0063}, "photo.hf_ratio_log_abs": {"cand": 0.258, "ref": 0.630, "note": "dropped by metric validation; reported only"},
+    "depth_edges.dedge_f2": {"cand": 0.155, "ref": 0.194, "note": "worse than the posterior; this metric was dropped by metric validation (it did not rank the sharp synthetic mesh above degraded copies)"}},
+   "raw_prior_vs_posterior_595": {"targets_met": "6/6", "iou_delta": -0.0082, "iou_delta_ci": [-0.0129, -0.0034], "note": "inside the -0.01 guard but the lower bound crosses it"},
+   "b3_ls_e_vs_raw_prior": {"normals.err_med": -0.435, "iou": 0.0145, "nedge_f2": 0.001, "mid_hf_corr": -0.0255, "lpips": 0.0036, "dists": 0.0029, "grad_ssim": -0.0025,
+    "note": "LargeSteps refinement trades slightly worse photo/HF scores for better normals and silhouette, and a watertight 450k-face mesh. The prior fusion supplies the gain."},
+   "baselines_added": {"trellis_312": {"iou": 0.937, "nerr": 17.39, "mid_hf": 0.158, "lpips": 0.117, "dists": 0.129}, "trellis_735": {"iou": 0.801, "nerr": 43.94, "mid_hf": 0.027, "lpips": 0.225, "dists": 0.179}, "trellis_24_raw": {"iou": 0.923, "nerr": 16.97, "mid_hf": 0.211, "lpips": 0.132, "dists": 0.149}},
+   "note": "baselines other than the hull are in-sample (fit on all frames including the held-out ones); candidates and hull are train-only per fold. b3_ls_e is the shipped candidate; B0 and B4 were not run."
+  },
+  {
+   "id": "lane_final_descriptive_all",
+   "change": "orbit_consensus --target fidelity run end to end on the duck capture: ALL-frame TRELLIS prior (558 of 595 frames conditioning), LargeSteps refinement (recipe b3_ls_e, 337 s), export, turntables",
+   "scope": "final_descriptive_all, in-sample refit; not held-out evidence",
+   "provenance_fractions": {"measured": 0.4988, "measured+prior": 0.0605, "prior-only": 0.4407},
+   "mesh_faces": 450000, "watertight": true,
+   "glb_sha256": "1c023f66ac6cf983a68d324ba0ab778c6024be08671ca88d1109a7502f26fa27",
+   "mesh_sha256": "1ea80614da12d51f10585f3180df8a1e2bfdc8142126b23881654d7bada6b796",
+   "freeze_verified": "426576d79939a98b31c32cb678f6b04e8d37a1adca938729c8b110abbc617777",
+   "note": "fold scores measure the method, not this refit. Prior-only regions are TRELLIS-generated detail, labelled as such."
+  },
+  {
+   "id": "trellis_bf16_vs_int8",
+   "change": "TRELLIS.2 BF16 full-precision (trellis_2_bf16.safetensors, CPU-offloaded, --reserve-vram 3.5) vs the INT8-ConvRot checkpoint: matched views/seeds/1024^3 on folds A0 and E1 (12 gens per precision), plus one 1536^3 pair; BF16 priors fused, scored raw and after the b3_ls_e LargeSteps recipe",
+   "scope": "folds A0 and E1 only, train-frames-only fits, frozen benchmark (stride 2, 71 held-out frames); no new hyperparameters tuned",
+   "result": "no fidelity advantage for BF16: raw prior worse on edge F@2px, mid-band HF corr, HF normal err, LPIPS, IoU and unresolved on normal err median; after LargeSteps 7 of 9 metrics unresolved, DISTS -0.0022 (BF16 marginally better), IoU -0.0035. Precision effect (~2 px chamfer) << seed effect (14-21 px) and view-set effect (10-14 px). INT8 re-run is bit-identical (deterministic).",
+   "cost": "BF16 1.28x slower per GPU slot (1.37x node graph, 1.35x at 1536^3); device peak 9.5 GiB at 1024^3 and 9.5 GiB at 1536^3 with partial load (3.09 GB offloaded); BF16 OOMs with --reserve-vram 1.0",
+   "outputs": "candidates/trellis_precision/ (SUMMARY.md, summary.json, models/, sheets, turntables); candidates/trellis_prior/{A0_bf16,E1_bf16,A0_bf16_r1536,A0_int8rep}; candidates/b3_ls_e-bf16prior/; benchmark/scores/prec_bf16_*.json",
+   "freeze_verified": "426576d79939a98b31c32cb678f6b04e8d37a1adca938729c8b110abbc617777",
+   "note": "single sample per cell; different --reserve-vram and GPU baseline between precisions; BF16 determinism not re-checked; shipped fidelity_descriptive_ALL.glb unchanged."
+  }
+ ]
+}

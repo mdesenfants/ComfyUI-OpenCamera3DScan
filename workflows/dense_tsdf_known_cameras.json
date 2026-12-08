@@ -1,0 +1,93 @@
+{
+  "last_node_id": 2,
+  "last_link_id": 0,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "PosedDepthTSDFMesh",
+      "title": "DA3 + TSDF Mesh from Known Cameras (permissive)",
+      "pos": [
+        520,
+        60
+      ],
+      "size": [
+        420,
+        190
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "localized_name": "mesh_path",
+          "name": "mesh_path",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 0
+        },
+        {
+          "localized_name": "run_manifest_path",
+          "name": "run_manifest_path",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 1
+        },
+        {
+          "localized_name": "summary",
+          "name": "summary",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 2
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PosedDepthTSDFMesh"
+      },
+      "widgets_values": [
+        "",
+        "",
+        "",
+        "output/scan_runs/dense_tsdf",
+        504,
+        0,
+        true,
+        "none"
+      ]
+    },
+    {
+      "id": 2,
+      "type": "MarkdownNote",
+      "pos": [
+        60,
+        60
+      ],
+      "size": [
+        420,
+        300
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "## Dense mesh from known cameras (permissive)\n\nDA3-SMALL depth conditioned on **your** cameras, fused with Open3D TSDF (Apache-2.0 / MIT).\n\n1. **images_dir**: undistorted frames (.png/.jpg).\n2. **known_cameras**: a COLMAP *text* model folder (PINHOLE or SIMPLE_PINHOLE; `cameras.txt` + `images.txt`) or a NeRF `transforms.json`, keyed by the same file names. DA3's own camera estimates are never used.\n3. **masks_dir** (optional): foreground masks with the same file stems for an object-only mesh.\n\nViews that fail the consistency checks are dropped and the rest re-checked; if the views still disagree the node stops without a mesh. Units are those of the cameras (metric only if they are). See docs/DENSE_BACKENDS.md."
+      ]
+    }
+  ],
+  "links": [],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 1,
+      "offset": [
+        0,
+        0
+      ]
+    }
+  },
+  "version": 0.4
+}

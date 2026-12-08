@@ -1,0 +1,23 @@
+{
+  "1": {
+    "class_type": "PerCaptureSurfelAdapter",
+    "inputs": {
+      "bundle_path": "<workspace>/android/evidence/duck/depth/fit_bundle/fit_bundle.json",
+      "fit_mode": "B",
+      "iterations": 1000,
+      "seed": 17,
+      "output_dir": "<workspace>/output/duck/per_capture_fit",
+      "max_vram_mib": 11000
+    }
+  },
+  "2": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "1",
+        0
+      ],
+      "filename_prefix": "duck/per_capture_fit/observed_B_seed17"
+    }
+  }
+}

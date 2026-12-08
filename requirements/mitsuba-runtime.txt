@@ -1,0 +1,12 @@
+# "mitsuba" runtime: differentiable rendering for orbit_posterior.py (FullSuiteOrbitScan stop_after=overnight).
+# Tested with Python 3.12.10 on Windows (CUDA variant of Mitsuba 3 via its default wheels).
+mitsuba==3.9.1
+drjit==1.5.0
+numpy==2.5.5
+scipy==1.18.1
+trimesh==5.2.2
+fast-simplification==0.2.0
+opencv-python-headless==5.1.0.95
+Pillow==13.0.0
+scikit-image==0.26.0
+pycolmap==4.2.1

@@ -1,0 +1,45 @@
+{
+  "schema": "opencamera3d_viewer_meta_v1",
+  "model": "duck.glb",
+  "up_world": [
+    0.0,
+    1.0,
+    0.0
+  ],
+  "units": "sfm_world_units (opaque; no metric scale)",
+  "vertices": 74928,
+  "triangles": 149852,
+  "source_triangles": 900000,
+  "sliver_faces_removed": 146,
+  "watertight": true,
+  "source_sha256": "5bed436f007d708c2a75a6eb605a2e82020be29de8e8fe6c713b94fcb30cc84c",
+  "transform": "rotated gravity-up onto +Y, centred in x/z, lowest point at y=0",
+  "attribute_transfer": "nearest source vertex (categorical labels are never averaged)",
+  "attributes": [
+    "COLOR_0",
+    "_NORMAL_ERR_DEG",
+    "_PROVENANCE",
+    "_UNCERTAINTY",
+    "_VIEW_COUNT"
+  ],
+  "provenance_codes": {
+    "0": "measured",
+    "1": "measured+prior",
+    "2": "prior-only"
+  },
+  "provenance_vertex_fractions": {
+    "measured": 0.5241,
+    "measured+prior": 0.0602,
+    "prior-only": 0.4157
+  },
+  "title": "Rubber duck: fidelity lane, all frames (in-sample)",
+  "scope": "final_descriptive_all: fitted on every registered frame; in-sample, not held-out evidence",
+  "uncertainty_note": "Uncertainty is the TRELLIS.2 ensemble SDF spread at the nearest prior vertex, in SfM world units. It is not a calibrated interval.",
+  "notes": [
+    "Captured on a Pixel 10 Pro: 906 frames over 30.2 s; recorded elevations only about 40-87 degrees.",
+    "Held-out evidence is the per-fold, train-only benchmark in docs/BENCHMARK.md, not this mesh.",
+    "Prior-only vertices (code 2) are TRELLIS.2-generated detail that no photo confirmed, including the underside.",
+    "Decimated copy for sharing; the full-resolution source mesh is not distributed.",
+    "COLOR_0 was regenerated with the corrected photo-colour pass in fidelity/fid_provenance.py; geometry and the other attributes match the original fit."
+  ]
+}
